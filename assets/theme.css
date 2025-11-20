@@ -1,0 +1,262 @@
+/* F1 signature red/black environment with layered carbon texture */
+body,
+.stApp {
+  font-family: "Rajdhani", "Roboto", "Helvetica", Arial, sans-serif;
+  color: #f9f5f5;
+  background-color: #040404;
+  min-height: 100vh;
+}
+
+.stApp {
+  position: relative;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(255, 45, 45, 0.35), transparent 42%),
+    radial-gradient(circle at 78% 12%, rgba(140, 0, 0, 0.32), transparent 45%),
+    linear-gradient(125deg, rgba(255, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.9) 55%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 4px),
+    linear-gradient(#050505, #050505);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+.stApp::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(115deg, rgba(255, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0) 60%),
+    linear-gradient(300deg, rgba(255, 0, 0, 0.14) 10%, rgba(0, 0, 0, 0) 65%);
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 0;
+}
+
+main,
+.block-container,
+section[data-testid="stSidebar"] {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+section[data-testid="stSidebar"] {
+  background: rgba(6, 6, 6, 0.92);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 6px 0 30px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+}
+
+/* header */
+.f1-header {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 26px;
+  border-radius: 16px;
+  border-left: 6px solid #ff1d1d;
+  background: linear-gradient(130deg, #140000 0%, #3a0000 45%, #080808 100%);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+}
+
+.f1-header::after {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
+  transform: rotate(-18deg);
+  opacity: 0.6;
+}
+
+.f1-header h1 {
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+/* cards */
+.f1-card {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(18, 18, 18, 0.75), rgba(6, 6, 6, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.f1-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(140deg, rgba(255, 0, 0, 0.08), rgba(0, 0, 0, 0));
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.f1-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* text clarity */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+label,
+.stMarkdown,
+.stMarkdown p,
+.stMarkdown span {
+  color: #fdf8f8 !important;
+}
+
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label {
+  color: #f8eaea !important;
+}
+
+/* accent text */
+.accent {
+  color: #ff2d2d;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* small footnote */
+.f1-foot {
+  color: #8c8c8c;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+/* metrics & tables cohesion */
+[data-testid="stMetric"] {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid rgba(255, 45, 45, 0.15);
+}
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"],
+[data-testid="stMetricDelta"] {
+  color: #fffafa !important;
+}
+
+[data-testid="stTable"],
+[data-testid="stDataFrame"] {
+  background: rgba(38, 8, 8, 0.88);
+  border-radius: 18px;
+  padding: 10px 12px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+}
+
+div[data-testid="stTable"] table,
+div[data-testid="stDataFrame"] table {
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(60, 20, 20, 0.98), rgba(35, 10, 10, 0.98));
+  color: #fefafa;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+div[data-testid="stTable"] thead th,
+div[data-testid="stDataFrame"] thead th {
+  background: rgba(255, 55, 55, 0.25);
+  color: #fffdfd;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+div[data-testid="stTable"] tbody td,
+div[data-testid="stDataFrame"] tbody td {
+  color: #fff9f9;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(15, 15, 15, 0.18);
+  font-weight: 500;
+}
+
+div[data-testid="stTable"] tbody tr:nth-child(odd) td,
+div[data-testid="stDataFrame"] tbody tr:nth-child(odd) td {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+div[data-testid="stTable"] tbody tr:nth-child(even) td,
+div[data-testid="stDataFrame"] tbody tr:nth-child(even) td {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+div[data-testid="stTable"] tbody tr:hover td,
+div[data-testid="stDataFrame"] tbody tr:hover td {
+  background: rgba(255, 65, 65, 0.22);
+}
+
+/* index/label column */
+div[data-testid="stTable"] tbody th,
+div[data-testid="stDataFrame"] tbody th {
+  color: #fffefe !important;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: rgba(255, 255, 255, 0.05);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+div[data-testid="stTable"] tbody tr:nth-child(even) th,
+div[data-testid="stDataFrame"] tbody tr:nth-child(even) th {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* plotly readability */
+.js-plotly-plot .plotly {
+  color: #fffafa !important;
+}
+
+.js-plotly-plot .plotly text {
+  fill: #fffafa !important;
+}
+
+.js-plotly-plot .plotly .xtick text,
+.js-plotly-plot .plotly .ytick text,
+.js-plotly-plot .plotly .legendtext {
+  fill: #fffafa !important;
+  font-weight: 600;
+}
+
+.js-plotly-plot .plotly .ytitle text,
+.js-plotly-plot .plotly .xtitle text,
+.js-plotly-plot .plotly .gtitle text {
+  fill: #ffffff !important;
+  font-weight: 700;
+}
+
+.js-plotly-plot .plotly .gtitle {
+  color: #ffffff !important;
+}
+
+.js-plotly-plot .plotly g[class*="radial"] text {
+  fill: #0a0a0a !important;
+  color: #0a0a0a !important;
+  font-weight: 700;
+}
+
+.js-plotly-plot .hoverlayer text {
+  fill: #0b0b0b !important;
+  color: #0b0b0b !important;
+  font-weight: 700;
+}
+
+.js-plotly-plot .hoverlayer .hovertext rect {
+  fill: rgba(255, 255, 255, 0.96) !important;
+  stroke: #ff4d4d !important;
+  stroke-width: 1.2px;
+}
