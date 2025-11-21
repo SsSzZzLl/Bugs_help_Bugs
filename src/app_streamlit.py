@@ -97,66 +97,6 @@ with right:
     stats = {c: float(row.get(c,0)) for c in display_cols}
     st.table(pd.DataFrame.from_dict(stats, orient='index', columns=['score']).round(3))
 
-st.markdown("---")
-st.subheader("Strategy Execution & Pit Efficiency")
-pit_summary = pit_data.get('summary') if pit_data else {}
-race_summary = pit_data.get('race_summary') if pit_data else pd.DataFrame()
-stop_details = pit_data.get('stop_details') if pit_data else pd.DataFrame()
-
-if pit_summary and not stop_details.empty:
-    def _fmt_ms(ms):
-        return f"{ms/1000:.2f}s" if pd.notna(ms) else "N/A"
-
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Avg Pit Stop Time", _fmt_ms(pit_summary.get('avg_stop_ms')))
-    c2.metric("Fastest Pit Stop", _fmt_ms(pit_summary.get('fastest_stop_ms')))
-    c3.metric("Total Pit Stops", pit_summary.get('total_stops', 0))
-    avg_pos_change = pit_summary.get('avg_pos_change')
-    c4.metric("Avg Position Delta After Stops", f"{avg_pos_change:.2f}" if pd.notna(avg_pos_change) else "N/A")
-
-    pit_fig = viz.pit_stop_distribution(stop_details)
-    st.plotly_chart(pit_fig, use_container_width=True)
-
-    if not race_summary.empty:
-        race_table = race_summary[['race_label', 'stop_count', 'avg_stop_ms', 'fastest_stop_ms', 'slowest_stop_ms', 'first_stop_lap', 'grid', 'positionOrder', 'points', 'pos_change']].rename(columns={
-            'race_label': 'Race',
-            'stop_count': 'Pit Stops',
-            'avg_stop_ms': 'Avg Time (ms)',
-            'fastest_stop_ms': 'Fastest (ms)',
-            'slowest_stop_ms': 'Slowest (ms)',
-            'first_stop_lap': 'First Stop Lap',
-            'grid': 'Starting Pos',
-            'positionOrder': 'Finish Pos',
-            'points': 'Points',
-            'pos_change': 'Grid-Finish Delta'
-        })
-        st.dataframe(race_table, use_container_width=True, hide_index=True)
-else:
-    st.info("No pit stop records for this driver in the selected year.")
-
-# Year / season context
-st.markdown("---")
-st.subheader("Driver Season Trend")
-if trend_df is not None and not trend_df.empty:
-    trend_fig = viz.season_trend_chart(trend_df)
-    st.plotly_chart(trend_fig, use_container_width=True)
-    trend_table = trend_df[['race_label', 'grid', 'finish_position', 'status', 'points', 'cumulative_points', 'standing_position']].rename(columns={
-        'race_label': 'Race',
-        'grid': 'Grid',
-        'finish_position': 'Finish Pos',
-        'status': 'Status',
-        'points': 'Points',
-        'cumulative_points': 'Cumulative Points',
-        'standing_position': 'Championship Rank'
-    })
-    st.dataframe(trend_table, use_container_width=True, hide_index=True)
-else:
-    st.info("No season records for this driver in the selected year.")
-
-st.markdown("---")
-st.subheader("Top Drivers (by total points)")
-top_fig = viz.bar_driver_points(feat.merge(dfs['drivers'], on='driverId', how='left'), dfs['drivers'], top_n=10)
-st.plotly_chart(top_fig, use_container_width=True)
 
 st.markdown("---")
 st.subheader("Driver Comparison Matrix")
@@ -219,6 +159,90 @@ if sel_compare:
         st.plotly_chart(fig, use_container_width=True)
     else:
         st.info("No comparison entries found.")
+
+st.markdown("---")
+st.subheader("Strategy Execution & Pit Efficiency")
+pit_summary = pit_data.get('summary') if pit_data else {}
+race_summary = pit_data.get('race_summary') if pit_data else pd.DataFrame()
+stop_details = pit_data.get('stop_details') if pit_data else pd.DataFrame()
+
+if pit_summary and not stop_details.empty:
+    def _fmt_ms(ms):
+        return f"{ms/1000:.2f}s" if pd.notna(ms) else "N/A"
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Avg Pit Stop Time", _fmt_ms(pit_summary.get('avg_stop_ms')))
+    c2.metric("Fastest Pit Stop", _fmt_ms(pit_summary.get('fastest_stop_ms')))
+    c3.metric("Total Pit Stops", pit_summary.get('total_stops', 0))
+    avg_pos_change = pit_summary.get('avg_pos_change')
+    c4.metric("Avg Position Delta After Stops", f"{avg_pos_change:.2f}" if pd.notna(avg_pos_change) else "N/A")
+
+    pit_fig = viz.pit_stop_distribution(stop_details)
+    st.plotly_chart(pit_fig, use_container_width=True)
+
+    if not race_summary.empty:
+        race_table = race_summary[['race_label', 'stop_count', 'avg_stop_ms', 'fastest_stop_ms', 'slowest_stop_ms', 'first_stop_lap', 'grid', 'positionOrder', 'points', 'pos_change']].rename(columns={
+            'race_label': 'Race',
+            'stop_count': 'Pit Stops',
+            'avg_stop_ms': 'Avg Time (ms)',
+            'fastest_stop_ms': 'Fastest (ms)',
+            'slowest_stop_ms': 'Slowest (ms)',
+            'first_stop_lap': 'First Stop Lap',
+            'grid': 'Starting Pos',
+            'positionOrder': 'Finish Pos',
+            'points': 'Points',
+            'pos_change': 'Grid-Finish Delta'
+        })
+        st.dataframe(race_table, use_container_width=True, hide_index=True)
+else:
+    st.info("No pit stop records for this driver in the selected year.")
+
+# Year / season context
+st.markdown("---")
+st.subheader("Grid vs Finish Overview")
+if trend_df is not None and not trend_df.empty:
+    trend_view = trend_df[['race_label', 'grid', 'finish_position']].dropna(subset=['grid', 'finish_position']).copy()
+    if not trend_view.empty:
+        trend_view['grid'] = pd.to_numeric(trend_view['grid'], errors='coerce')
+        trend_view['finish_position'] = pd.to_numeric(trend_view['finish_position'], errors='coerce')
+        trend_view = trend_view.dropna(subset=['grid', 'finish_position'])
+    if trend_view is not None and not trend_view.empty:
+        grid_finish_fig = viz.grid_vs_finish_chart(trend_view)
+        st.plotly_chart(grid_finish_fig, use_container_width=True)
+        trend_view['delta'] = trend_view['finish_position'] - trend_view['grid']
+        st.dataframe(
+            trend_view[['race_label', 'grid', 'finish_position', 'delta']].rename(columns={
+                'race_label': 'Race',
+                'grid': 'Grid',
+                'finish_position': 'Finish',
+                'delta': 'Finish-Grid'
+            }),
+            use_container_width=True,
+            hide_index=True
+        )
+    else:
+        st.info("No grid/finish records available for this driver.")
+else:
+    st.info("No season records for this driver in the selected year.")
+
+st.markdown("---")
+st.subheader("Driver Season Trend")
+if trend_df is not None and not trend_df.empty:
+    trend_fig = viz.season_trend_chart(trend_df)
+    st.plotly_chart(trend_fig, use_container_width=True)
+    trend_table = trend_df[['race_label', 'grid', 'finish_position', 'status', 'points', 'cumulative_points', 'standing_position']].rename(columns={
+        'race_label': 'Race',
+        'grid': 'Grid',
+        'finish_position': 'Finish Pos',
+        'status': 'Status',
+        'points': 'Points',
+        'cumulative_points': 'Cumulative Points',
+        'standing_position': 'Championship Rank'
+    })
+    st.dataframe(trend_table, use_container_width=True, hide_index=True)
+else:
+    st.info("No season records for this driver in the selected year.")
+
 st.subheader("Qualifying vs Race Conversion")
 quali_payload = features.driver_quali_vs_race(dfs, driver_id=driver_id, year=year_filter)
 quali_df = quali_payload.get('by_race')

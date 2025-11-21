@@ -287,6 +287,47 @@ def fastest_lap_rank_chart(df):
     return fig
 
 
+def grid_vs_finish_chart(df):
+    if df is None or df.empty:
+        return go.Figure()
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=df['race_label'],
+            y=df['grid'],
+            mode='lines+markers',
+            line=dict(color='#ff6b6b', width=3),
+            marker=dict(size=8, color='#ff6b6b'),
+            name='Grid',
+            hovertemplate='%{x}<br>Grid: %{y}<extra></extra>'
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=df['race_label'],
+            y=df['finish_position'],
+            mode='lines+markers',
+            line=dict(color='#4ade80', width=3),
+            marker=dict(size=8, color='#4ade80'),
+            name='Finish',
+            hovertemplate='%{x}<br>Finish: %{y}<extra></extra>'
+        )
+    )
+    fig.update_layout(
+        margin=dict(l=30, r=30, t=30, b=80),
+        paper_bgcolor='rgba(0,0,0,0)',
+        plot_bgcolor='rgba(0,0,0,0)',
+        yaxis=dict(title='Position (lower is better)', autorange='reversed'),
+        xaxis_tickangle=-35,
+        legend=dict(
+            bgcolor='rgba(0,0,0,0.3)',
+            bordercolor='rgba(255,255,255,0.1)',
+            borderwidth=1
+        )
+    )
+    return fig
+
+
 def driver_geo_map(df, selected_circuit_id=None):
     if df is None or df.empty:
         return go.Figure()
